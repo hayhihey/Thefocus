@@ -1,0 +1,100 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-sans: 'DM Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --font-arabic: 'Amiri', serif;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: #0B0E14;
+    color: #E6ECF5;
+    color-scheme: dark;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    letter-spacing: -0.015em;
+  }
+
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .font-arabic {
+    font-family: var(--font-arabic);
+    direction: rtl;
+  }
+}
+
+/* Custom subtle dark scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0B0E14;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #232B3D;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #33405B;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* #50 OLED Pure-Black Mode */
+.theme-oled,
+.theme-oled .bg-\[\#0B0E14\],
+.theme-oled .bg-\[\#0F131D\] {
+  background-color: #000000 !important;
+}
+
+.theme-oled .bg-\[\#121722\] {
+  background-color: #07090D !important;
+}
+
+/* #50 Dyslexia-Friendly Typography & Spacing */
+.font-dyslexia {
+  letter-spacing: 0.045em;
+  word-spacing: 0.14em;
+  line-height: 1.75;
+}
+
+/* #46 Printable Weekly Study & Salah Timetable PDF */
+@media print {
+  aside,
+  header,
+  button,
+  [role="status"] {
+    display: none !important;
+  }
+  html,
+  body,
+  main {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+}
+

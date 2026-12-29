@@ -1,0 +1,69 @@
+name: Build Android APK & Play Store AAB
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_id:
+        description: 'Android Package ID (e.g. com.focusflow.ai)'
+        required: false
+        default: 'com.focusflow.ai'
+      server_url:
+        description: 'Hosted HTTPS URL for live Gemini API routes (optional)'
+        required: false
+        default: ''
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup JDK 17 (Android Gradle)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies & build web bundle
+        run: |
+          npm ci
+          npm run build
+
+      - name: Initialize Capacitor Android project
+        env:
+          CAPACITOR_SERVER_URL: ${{ github.event.inputs.server_url }}
+        run: |
+          npm install --no-save @capacitor/core @capacitor/cli @capacitor/android
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Build downloadable Debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Build Google Play Release AAB (Unsigned / Ready to Sign)
+        working-directory: android
+        run: ./gradlew bundleRelease
+
+      - name: Upload FocusFlowAI-debug.apk
+        uses: actions/upload-artifact@v4
+        with:
+          name: FocusFlowAI-Android-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload FocusFlowAI-release.aab (Google Play Console)
+        uses: actions/upload-artifact@v4
+        with:
+          name: FocusFlowAI-GooglePlay-AAB
+          path: android/app/build/outputs/bundle/release/app-release.aab
